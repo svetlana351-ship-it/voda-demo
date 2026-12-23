@@ -86,6 +86,8 @@
   .hero__floor { position: absolute; inset: auto 0 0 0; height: 26%; z-index: 2; pointer-events: none;
     background: linear-gradient(to top, var(--v-canvas) 0%, rgb(242 248 247 / .5) 45%, transparent 100%); }
   .hero__copy { bottom: clamp(5rem, 14vh, 9rem); max-width: min(32rem, 86vw); }
+  .demo-for { display: inline-block; margin-bottom: var(--v-3); padding: .35rem .7rem; border-radius: 8px; background: rgb(13 110 102 / .08); box-shadow: inset 0 0 0 1px rgb(13 110 102 / .18); font-size: var(--v-t-sm); line-height: 1.35; color: var(--v-ink); max-width: 100%; text-wrap: pretty; }
+  .demo-for b { font-weight: 600; color: var(--v-accent); }
   .hero__label { display: block; margin-bottom: var(--v-4); color: var(--v-accent); }
   .hero__copy .v-display { font-size: clamp(2.1rem, 1rem + 2.3vw, 3.2rem); max-width: 17ch; }
   .hero__copy .v-lede { margin-top: var(--v-5); color: var(--v-ink); max-width: 38ch; }
@@ -342,6 +344,7 @@
         <div class="hero__floor" aria-hidden="true"></div>
 
         <div class="v-copy v-copy--lead hero__copy" data-v-cue="0 0.86 0 0.12">
+          <span class="demo-for"><b>Демо для ZdorovVoda</b> · по заказу «Сделать лендинг на Тильда»</span>
           <span class="v-label hero__label">Здоровая Вода · доставка по Москве и МО</span>
           <h1 class="v-display v-display--xl" data-v-kinetic="lines">Вода 19 л с бесплатной доставкой по Москве и МО</h1>
           <p class="v-lede">2, 3 или 4 бутыли «Здоровой Воды» с USB&#8209;помпой. Полную сумму показываем сразу, залог за бутыль возвратный.</p>
