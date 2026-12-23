@@ -216,10 +216,12 @@ body:has(> .v-page) { margin: 0; }
 
 /* Без анимаций: меньше и мягче, но не ноль */
 @media (prefers-reduced-motion: reduce) {
-  .v-page [data-v-cue], .v-page .v-ki { opacity: 1 !important; transform: none !important; }
+  .v-page [data-v-cue] { transform: none !important; }
+  .v-page .v-ki { opacity: 1 !important; transform: none !important; }
   .v-page [data-v-reveal] { clip-path: none !important; }
   .v-page .v-layer { transform: none !important; }
   .v-page [data-v-in] > * { opacity: 1; transform: none; transition: none; }
+  .v-page [data-v-in][data-v-in-self] { opacity: 1; transform: none; transition: none; }
   .v-page [data-v-act="pan"] [data-v-stage] { overflow-x: auto; }
   .v-page [data-v-pan] { transform: none !important; }
 }

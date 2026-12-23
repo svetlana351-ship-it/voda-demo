@@ -9,7 +9,8 @@
      <section data-v-act="pin" data-v-span="2.5"> <div data-v-stage>…</div> </section>
        data-v-act   pin | pan | flow (по умолчанию flow)
        data-v-span  сколько экранов прокрутки владеет акт (pin/pan). По умолчанию 2.
-       Прогресс p (0..1) публикуется как --v-p на элементе акта.
+   Прогресс p (0..1) публикуется как --v-p на элементе акта или на его
+   [data-v-p-local] контейнерах, если они есть.
          pin/pan  p = (y - top) / (height - vh)
          flow     p = (y + vh - top) / (height + vh)
 
@@ -27,6 +28,7 @@
      data-v-count="0 120"      число набегает один раз при появлении (data-v-count-ms)
      data-v-in                 секция появляется один раз при входе; data-v-stagger="70"
      data-v-drift="#0b0c0e"    фон .v-page плывёт к этому цвету, пока акт на экране
+     data-v-p-local            локальный контейнер для --v-p (веер, часы) — не пересчитывать весь акт
      data-v-tilt="6"           наклон к курсору (только мышь)
      data-v-magnet="0.25"      элемент тянется к курсору (только мышь, одна кнопка)
      data-v-spotlight          публикует --v-mx/--v-my (0..1) положения курсора
@@ -119,6 +121,7 @@
     if (this.pinned) el.style.setProperty("--v-span", this.span);
     this.stage = el.querySelector("[data-v-stage]");
     this.drift = el.getAttribute("data-v-drift");
+    this.pLocal = $$("[data-v-p-local]", el);
     this.cues = $$("[data-v-cue]", el).map(function (c) {
       // кинетика может стоять на самой реплике или на заголовке внутри неё
       var kEl = c.hasAttribute("data-v-kinetic") ? c : c.querySelector("[data-v-kinetic]");
@@ -158,9 +161,33 @@
     return this.top < y + vh * 1.3 && this.top + this.h > y - vh * 0.3;
   };
   Act.prototype.apply = function (p) {
+    if (RM) {
+      // reduced-motion: сцена стоит в финальном состоянии, реплики меняются без движения
+      if (p === this.p) return;
+      this.p = p;
+      if (!this.rmDone) {
+        this.rmDone = true;
+        this.el.style.setProperty("--v-p", "1");
+      }
+      var j, c, v;
+      for (j = 0; j < this.cues.length; j++) {
+        c = this.cues[j];
+        v = cueVal(c.cue, p);
+        if (v.o > c.peak) c.peak = v.o;
+        c.el.style.opacity = v.o;
+        var on = v.o > 0.5;
+        if (on !== c.on) { c.on = on; c.el.classList.toggle("v-cue-on", on); }
+      }
+      return;
+    }
     if (p === this.p) return;
     this.p = p;
-    this.el.style.setProperty("--v-p", p.toFixed(4));
+    // если в сцене есть локальные контейнеры, не пересчитываем весь акт каждый кадр
+    if (this.pLocal.length) {
+      for (var k = 0; k < this.pLocal.length; k++) this.pLocal[k].style.setProperty("--v-p", p.toFixed(4));
+    } else {
+      this.el.style.setProperty("--v-p", p.toFixed(4));
+    }
     var i, c, v;
     for (i = 0; i < this.cues.length; i++) {
       c = this.cues[i];
